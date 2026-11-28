@@ -147,3 +147,72 @@ export const ModelDelete: Story = {
   },
 };
 const deleteModel = fn();
+
+const cancelDownload = fn();
+export const ModelDownloadingNarrow: Story = {
+  name: "ModelCard / downloading in a narrow settings column",
+  render: () => (
+    <VStack style={{ inlineSize: "calc(var(--spacing-16) * 5)" }}>
+      <ModelCard
+        name="Small English"
+        description="Noticeably more accurate, still quick on this Mac."
+        ratings={ratings(0.6, "Good", 0.43, "440 ms")}
+        size="488 MB"
+        status={{
+          kind: "downloading",
+          progress: 42,
+          detail: "205 MB of 488 MB",
+          cancelling: false,
+          onCancel: cancelDownload,
+        }}
+      />
+    </VStack>
+  ),
+  play: async ({ canvasElement }) => {
+    cancelDownload.mockClear();
+    const cancel = within(canvasElement).getByRole("button", {
+      name: "Cancel Small English download",
+    });
+    await expect(getComputedStyle(cancel).flexShrink).toBe("0");
+    for (const label of cancel.querySelectorAll<HTMLElement>("*")) {
+      if (label.textContent === "Cancel")
+        await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    }
+    const row = cancel.parentElement!;
+    await expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth);
+    await userEvent.click(cancel);
+    await expect(cancelDownload).toHaveBeenCalledOnce();
+  },
+};
+
+export const ModelCancellingNarrow: Story = {
+  ...ModelDownloadingNarrow,
+  name: "ModelCard / cancelling in a narrow settings column",
+  render: () => (
+    <VStack style={{ inlineSize: "calc(var(--spacing-16) * 5)" }}>
+      <ModelCard
+        name="Small English"
+        description="Noticeably more accurate, still quick on this Mac."
+        ratings={ratings(0.6, "Good", 0.43, "440 ms")}
+        size="488 MB"
+        status={{
+          kind: "downloading",
+          progress: 42,
+          detail: "205 MB of 488 MB",
+          cancelling: true,
+          onCancel: cancelDownload,
+        }}
+      />
+    </VStack>
+  ),
+  play: async ({ canvasElement }) => {
+    const cancel = within(canvasElement).getByRole("button", {
+      name: "Cancel Small English download",
+    });
+    await expect(cancel).toHaveAttribute("aria-disabled", "true");
+    await expect(getComputedStyle(cancel).flexShrink).toBe("0");
+    await expect(cancel.parentElement!.scrollWidth).toBeLessThanOrEqual(
+      cancel.parentElement!.clientWidth,
+    );
+  },
+};

@@ -347,6 +347,13 @@ meter.ui-rating + * {
 .ui-model-actions {
   min-block-size: var(--spacing-8);
 }
+.ui-model-download-progress {
+  flex: 1;
+  min-inline-size: 0;
+}
+.ui-model-download-cancel {
+  flex-shrink: 0;
+}
 meter.ui-rating::-webkit-meter-bar {
   background: var(--color-neutral);
   border: 0;
