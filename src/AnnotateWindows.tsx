@@ -195,6 +195,7 @@ export function AnnotateBarWindow() {
         pen={state.pen}
         onPen={() => void invoke("annotate_pen").catch(console.error)}
         onStop={() => void invoke("annotate_stop").catch(console.error)}
+        onCancel={() => void invoke("annotate_cancel").catch(console.error)}
       />
     </main>
   );
