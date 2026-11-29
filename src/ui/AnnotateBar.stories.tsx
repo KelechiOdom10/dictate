@@ -39,11 +39,15 @@ export const Recording: Story = {
     const stop = bar
       .getByRole("button", { name: "Stop recording" })
       .getBoundingClientRect();
+    const discard = bar
+      .getByRole("button", { name: "Discard annotation" })
+      .getBoundingClientRect();
     await expect(bounds.width).toBe(168);
     await expect(bounds.height).toBe(44);
     await expect(stop.width).toBe(28);
-    await expect(bounds.right - stop.right).toBe(8);
-    await expect(stop.left - pen.getBoundingClientRect().right).toBe(8);
+    await expect(bounds.right - discard.right).toBe(8);
+    await expect(discard.left - stop.right).toBe(4);
+    await expect(stop.left - pen.getBoundingClientRect().right).toBe(4);
   },
 };
 
@@ -125,8 +129,12 @@ export const StableGeometry: Story = {
       const pen = region
         .getByRole("button", { name: /Draw with the mouse|Stop drawing/ })
         .getBoundingClientRect();
-      await expect(toolbar.right - stop.right).toBe(8);
-      await expect(stop.left - pen.right).toBe(8);
+      const discard = region
+        .getByRole("button", { name: "Discard annotation" })
+        .getBoundingClientRect();
+      await expect(toolbar.right - discard.right).toBe(8);
+      await expect(discard.left - stop.right).toBe(4);
+      await expect(stop.left - pen.right).toBe(4);
       await expect(pen.width).toBe(28);
     }
   },

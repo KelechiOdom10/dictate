@@ -435,9 +435,6 @@ meter.ui-rating::-moz-meter-bar {
   width: var(--control-sm-height);
   padding: 0;
 }
-.ui-annotate-bar-recording .ui-bar-button:last-child {
-  margin-inline-start: var(--space-1);
-}
 .ui-ink {
   display: block;
   width: 100%;
