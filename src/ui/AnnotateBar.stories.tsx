@@ -14,7 +14,7 @@ const meta = {
   decorators: [
     (Story) => (
       // The size of the floating bar's panel (`ink::BAR_WIDTH` × `BAR_HEIGHT`).
-      <div className="story-annotate-bar" style={{ width: 168, height: 44 }}>
+      <div className="story-annotate-bar" style={{ width: 204, height: 44 }}>
         <Story />
       </div>
     ),
@@ -42,12 +42,20 @@ export const Recording: Story = {
     const discard = bar
       .getByRole("button", { name: "Discard annotation" })
       .getBoundingClientRect();
-    await expect(bounds.width).toBe(168);
+    await expect(bounds.width).toBe(204);
     await expect(bounds.height).toBe(44);
     await expect(stop.width).toBe(28);
     await expect(bounds.right - discard.right).toBe(8);
-    await expect(discard.left - stop.right).toBe(4);
-    await expect(stop.left - pen.getBoundingClientRect().right).toBe(4);
+    await expect(discard.left - stop.right).toBe(8);
+    await expect(stop.left - pen.getBoundingClientRect().right).toBe(8);
+    const dot = toolbar
+      .querySelector(".ui-record-dot")!
+      .getBoundingClientRect();
+    const timer = bar.getByRole("timer").getBoundingClientRect();
+    await expect(dot.left - bounds.left).toBe(16);
+    await expect(timer.left - bounds.left).toBe(32);
+    await expect(pen.getBoundingClientRect().left - bounds.left).toBe(96);
+    await expect(stop.left - bounds.left).toBe(132);
   },
 };
 
@@ -104,7 +112,7 @@ export const StableGeometry: Story = {
   play: async ({ canvasElement }) => {
     const bar = within(canvasElement);
     for (const toolbar of bar.getAllByRole("toolbar")) {
-      await expect(toolbar.getBoundingClientRect().width).toBe(168);
+      await expect(toolbar.getBoundingClientRect().width).toBe(204);
       await expect(toolbar.getBoundingClientRect().height).toBe(44);
       await expect(toolbar.scrollWidth).toBeLessThanOrEqual(
         toolbar.clientWidth,
@@ -133,8 +141,10 @@ export const StableGeometry: Story = {
         .getByRole("button", { name: "Discard annotation" })
         .getBoundingClientRect();
       await expect(toolbar.right - discard.right).toBe(8);
-      await expect(discard.left - stop.right).toBe(4);
-      await expect(stop.left - pen.right).toBe(4);
+      await expect(discard.left - stop.right).toBe(8);
+      await expect(stop.left - pen.right).toBe(8);
+      await expect(pen.left - toolbar.left).toBe(96);
+      await expect(stop.left - toolbar.left).toBe(132);
       await expect(pen.width).toBe(28);
     }
   },
@@ -177,7 +187,7 @@ export const TogglePen: Story = {
   },
 };
 
-const barSize = { width: 168, height: 44 };
+const barSize = { width: 204, height: 44 };
 
 function CopiedDemo() {
   const [imageCopied, setImageCopied] = useState(false);

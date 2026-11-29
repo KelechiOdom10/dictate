@@ -218,7 +218,7 @@ html {
   inset-inline: 0;
   bottom: var(--space-5);
   margin-inline: auto;
-  width: 168px;
+  width: 204px;
   height: 44px;
 }
 .story-row {
@@ -425,10 +425,6 @@ meter.ui-rating::-moz-meter-bar {
 }
 .ui-annotate-bar > svg {
   flex-shrink: 0;
-}
-.ui-annotate-bar-recording {
-  gap: var(--space-1);
-  padding-inline-start: var(--space-1);
 }
 .ui-annotate-bar-recording .capsule-action {
   flex: 0 0 var(--control-sm-height);
