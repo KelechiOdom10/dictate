@@ -27,6 +27,7 @@ const APP_COMMANDS: &[&str] = &[
     "annotate_pen_down",
     "annotate_pen_up",
     "annotate_stop",
+    "annotate_cancel",
     "annotate_copy_image",
     "annotate_dismiss",
     "list_annotations",

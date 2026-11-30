@@ -218,7 +218,7 @@ html {
   inset-inline: 0;
   bottom: var(--space-5);
   margin-inline: auto;
-  width: 168px;
+  width: 204px;
   height: 44px;
 }
 .story-row {
@@ -347,6 +347,13 @@ meter.ui-rating + * {
 .ui-model-actions {
   min-block-size: var(--spacing-8);
 }
+.ui-model-download-progress {
+  flex: 1;
+  min-inline-size: 0;
+}
+.ui-model-download-cancel {
+  flex-shrink: 0;
+}
 meter.ui-rating::-webkit-meter-bar {
   background: var(--color-neutral);
   border: 0;
@@ -362,6 +369,7 @@ meter.ui-rating::-moz-meter-bar {
 }
 .ui-annotate-bar {
   display: flex;
+  width: 100%;
   align-items: center;
   gap: var(--space-2);
   height: 100%;
@@ -375,12 +383,16 @@ meter.ui-rating::-moz-meter-bar {
   padding-inline-end: var(--space-1);
 }
 .ui-annotate-bar-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   margin-inline-end: auto;
   font-weight: 600;
   white-space: nowrap;
 }
 .ui-bar-button {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   width: var(--control-sm-height);
@@ -410,6 +422,14 @@ meter.ui-rating::-moz-meter-bar {
 .ui-annotate-bar .ui-bar-button[aria-pressed="true"] {
   background: var(--overlay-text);
   color: var(--overlay);
+}
+.ui-annotate-bar > svg {
+  flex-shrink: 0;
+}
+.ui-annotate-bar-recording .capsule-action {
+  flex: 0 0 var(--control-sm-height);
+  width: var(--control-sm-height);
+  padding: 0;
 }
 .ui-ink {
   display: block;

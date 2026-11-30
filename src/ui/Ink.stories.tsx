@@ -114,7 +114,13 @@ export const WithBar: Story = {
     <>
       <InkCanvas {...args} />
       <div className="story-ink-bar">
-        <AnnotateBar seconds={23} pen onPen={() => {}} onStop={() => {}} />
+        <AnnotateBar
+          seconds={23}
+          pen
+          onPen={() => {}}
+          onStop={() => {}}
+          onCancel={() => {}}
+        />
       </div>
     </>
   ),

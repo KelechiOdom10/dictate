@@ -129,12 +129,14 @@ export function ModelCard({
         return (
           <>
             <ProgressBar
+              className="ui-model-download-progress"
               label={status.cancelling ? "Cancelling" : "Downloading"}
               value={status.progress}
               hasValueLabel
               formatValueLabel={() => status.detail}
             />
             <Button
+              className="ui-model-download-cancel"
               size="sm"
               variant="ghost"
               isDisabled={status.cancelling}

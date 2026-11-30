@@ -35,14 +35,20 @@ export function AnnotateBar({
   pen,
   onPen,
   onStop,
+  onCancel,
 }: {
   seconds: number;
   pen: boolean;
   onPen: () => void;
   onStop: () => void;
+  onCancel: () => void;
 }) {
   return (
-    <div className="ui-annotate-bar" role="toolbar" aria-label="Annotate">
+    <div
+      className="ui-annotate-bar ui-annotate-bar-recording"
+      role="toolbar"
+      aria-label="Annotate"
+    >
       <span className="ui-record-dot" aria-hidden="true" />
       <span className="ui-timer" role="timer" aria-label="Recording time">
         {clock(seconds)}
@@ -57,6 +63,14 @@ export function AnnotateBar({
       <BarButton label="Stop recording" onClick={onStop}>
         <Square />
       </BarButton>
+      <button
+        type="button"
+        className="capsule-action"
+        aria-label="Discard annotation"
+        onClick={onCancel}
+      >
+        <X size={16} />
+      </button>
     </div>
   );
 }

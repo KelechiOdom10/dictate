@@ -367,6 +367,54 @@ async function openSettings(
   );
 }
 
+for (const width of [720, 640]) {
+  test(`download cancellation keeps its full label at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 580 });
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        "astryx-resizable:settings-nav",
+        JSON.stringify({ size: 280, isCollapsed: false }),
+      );
+    });
+    await openSettings(page);
+    await page.evaluate(() => {
+      window.__setModelState("small.en", {
+        kind: "downloading",
+        received: 120_000_000,
+        total: 300_000_000,
+        cancelling: false,
+      });
+    });
+    await page.getByRole("button", { name: "Models", exact: true }).click();
+    const cancel = page.getByRole("button", {
+      name: "Cancel Small English download",
+    });
+    await expect(cancel).toBeVisible();
+    await cancel.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        cancel.evaluate((button) =>
+          [...button.querySelectorAll<HTMLElement>("*")].every(
+            (label) =>
+              label.textContent !== "Cancel" ||
+              label.scrollWidth <= label.clientWidth,
+          ),
+        ),
+      )
+      .toBe(true);
+    await expect
+      .poll(() =>
+        cancel.evaluate((button) => {
+          const row = button.parentElement!;
+          return row.scrollWidth <= row.clientWidth;
+        }),
+      )
+      .toBe(true);
+  });
+}
+
 for (const surface of ["General", "Annotate"]) {
   test(`${surface} shortcut records from the keyboard, reports errors inline and lets Tab leave`, async ({
     page,

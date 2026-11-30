@@ -386,7 +386,7 @@ pub fn cocoa_frame(frame: &Rect, primary_height: f64) -> Rect {
 }
 
 /// Where the floating bar sits: centred near the selected display edge.
-pub const BAR_WIDTH: f64 = 168.0;
+pub const BAR_WIDTH: f64 = 204.0;
 pub const BAR_HEIGHT: f64 = 44.0;
 const BAR_MARGIN: f64 = 48.0;
 /// Distance from the display edge to the bar's far side.

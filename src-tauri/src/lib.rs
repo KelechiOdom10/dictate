@@ -1074,6 +1074,47 @@ fn annotate_stop(app: AppHandle) {
 }
 
 #[tauri::command]
+fn annotate_cancel(app: AppHandle) {
+    let state = app.state::<Mutex<Runtime>>();
+    let Ok(mut runtime) = state.lock() else {
+        return;
+    };
+    let next = annotate::cancel(runtime.annotate);
+    if next == runtime.annotate {
+        return;
+    }
+    runtime.annotate = next;
+    runtime.annotate_started = None;
+    if let Err(error) = audio::stop() {
+        log::warn!("[annotate] cancel audio: {error}");
+    }
+    drop(runtime);
+    annotate_ui::end(&app);
+    if let Err(error) = overlay::hide(&app) {
+        log::warn!("[annotate] cancel overlay: {error}");
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let path = match screen::stop() {
+            Ok(video) => Some(video.path),
+            Err(error) => {
+                log::warn!("[annotate] cancel screen: {error}");
+                error.partial_recording
+            }
+        };
+        if let Some(path) = path
+            && let Err(error) = std::fs::remove_file(&path)
+        {
+            log::warn!("[annotate] discard {}: {error}", path.display());
+        }
+        if let Ok(mut runtime) = app.state::<Mutex<Runtime>>().lock() {
+            runtime.annotate = annotate::cancelled(runtime.annotate);
+            surface::set_notice(&app, None);
+            surface::set_phase(&app, "idle");
+        }
+    });
+}
+
+#[tauri::command]
 fn dictation_stop(app: AppHandle) {
     let state = app.state::<Mutex<Runtime>>();
     let Ok(runtime) = state.lock() else { return };
@@ -1711,7 +1752,7 @@ fn annotate_tap(app: &AppHandle, mut runtime: std::sync::MutexGuard<'_, Runtime>
                 annotate_ui::show_copied(&app, packaged.contact_sheet());
             });
         }
-        annotate::Phase::Idle | annotate::Phase::Recording => {}
+        annotate::Phase::Idle | annotate::Phase::Recording | annotate::Phase::Cancelling => {}
     }
 }
 
@@ -2087,6 +2128,7 @@ pub fn run() {
             annotate_pen_down,
             annotate_pen_up,
             annotate_stop,
+            annotate_cancel,
             annotate_copy_image,
             annotate_dismiss,
             list_annotations,
@@ -2392,6 +2434,7 @@ mod take_tests {
                 "annotate_bar_state",
                 "annotate_pen",
                 "annotate_stop",
+                "annotate_cancel",
                 "annotate_copy_image",
                 "annotate_dismiss",
             ])

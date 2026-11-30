@@ -47,6 +47,7 @@ pub enum Phase {
     Recording,
     /// Recording stopped; the WAV, transcript and JSON are being written.
     Packaging,
+    Cancelling,
 }
 
 /// The phase after a tap of the Annotate shortcut. A session only starts when
@@ -58,6 +59,7 @@ pub fn tap(phase: Phase, dictation_idle: bool) -> Phase {
         Phase::Starting => Phase::Starting,
         Phase::Recording => Phase::Packaging,
         Phase::Packaging => Phase::Packaging,
+        Phase::Cancelling => Phase::Cancelling,
     }
 }
 
@@ -75,6 +77,20 @@ pub fn screen_started(phase: Phase, started: bool) -> Phase {
 pub fn packaged(phase: Phase) -> Phase {
     match phase {
         Phase::Packaging => Phase::Idle,
+        other => other,
+    }
+}
+
+pub fn cancel(phase: Phase) -> Phase {
+    match phase {
+        Phase::Recording => Phase::Cancelling,
+        other => other,
+    }
+}
+
+pub fn cancelled(phase: Phase) -> Phase {
+    match phase {
+        Phase::Cancelling => Phase::Idle,
         other => other,
     }
 }
@@ -513,6 +529,25 @@ mod tests {
         assert_eq!(phase, Phase::Packaging);
         phase = packaged(phase);
         assert_eq!(phase, Phase::Idle);
+    }
+
+    #[test]
+    fn cancel_only_claims_a_recording_and_holds_capture_until_stopped() {
+        let phase = cancel(Phase::Recording);
+        assert_eq!(phase, Phase::Cancelling);
+        assert!(blocks_dictation(phase));
+        assert_eq!(tap(phase, true), phase);
+        assert_eq!(tap(phase, false), phase);
+        assert_eq!(cancel(phase), phase);
+        assert_eq!(screen_started(phase, true), phase);
+        assert_eq!(packaged(phase), phase);
+        assert_eq!(cancelled(phase), Phase::Idle);
+        assert!(!blocks_dictation(cancelled(phase)));
+        for other in [Phase::Idle, Phase::Starting, Phase::Packaging] {
+            assert_eq!(cancel(other), other);
+            assert_eq!(cancelled(other), other);
+        }
+        assert_eq!(cancelled(Phase::Recording), Phase::Recording);
     }
 
     #[test]
