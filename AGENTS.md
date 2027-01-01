@@ -16,8 +16,17 @@ source "$HOME/.cargo/env"   # rust is installed but not on PATH in a fresh shell
 pnpm install
 pnpm tauri dev              # dev window + rust rebuild on save
 pnpm build                  # frontend typecheck + bundle
-cargo check --manifest-path src-tauri/Cargo.toml
+python3 scripts/storage.py build cargo check --manifest-path src-tauri/Cargo.toml
 ```
+
+Native builds use `python3 scripts/storage.py build cargo …`, `pnpm tauri`, and
+`pnpm release:mac` so worktrees reuse one per-clone cache and share a build/cleanup
+lock. Do not run parallel native builds or override `CARGO_TARGET_DIR` without a
+reason. Before building, run `python3 scripts/storage.py inspect`; after work,
+preview cleanup with
+`python3 scripts/storage.py clean --worktree "$PWD" --kind native`. Cleanup is
+dry-run by default and existing outputs require owner approval before `--apply`.
+See `docs/build-storage.md` for shared-cache cleanup and protected paths.
 
 ## Layout
 

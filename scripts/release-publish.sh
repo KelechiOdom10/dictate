@@ -55,7 +55,7 @@ git add package.json src-tauri/tauri.conf.json src-tauri/Cargo.toml src-tauri/Ca
 git commit -q -m "release: v$NEXT"
 git tag -a "v$NEXT" -m "${NOTES:-dictate $NEXT}"
 
-DICTATE_PUBLISH_UPDATE=1 bash scripts/make-release.sh
+DICTATE_PUBLISH_UPDATE=1 pnpm release:mac
 
 echo
 echo "==> v$NEXT is built and published. Push the commit and tag when you are happy:"
