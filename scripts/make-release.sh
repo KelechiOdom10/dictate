@@ -52,7 +52,7 @@ node "$ROOT/scripts/check-icon-colours.mjs"
 
 echo "==> building arm64 release"
 # CI=true skips the Finder AppleScript that lays out the DMG window.
-CI=true pnpm tauri build --target aarch64-apple-darwin --bundles app
+CI=true pnpm exec tauri build --target aarch64-apple-darwin --bundles app
 
 require_app "$APP"
 
